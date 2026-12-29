@@ -1,0 +1,43 @@
+Jingle Souls — CC0 1.0 Public Domain Foley SFX Sources
+======================================================
+All 85 mastered SFX assets in public/audio/sfx/*.webm are built from verified
+CC0 1.0 Universal (Public Domain) real recorded foley packs hosted on OpenGameArt.org:
+
+- 42 Snow and Gravel Footsteps (Corsica_S)
+  https://opengameart.org/content/42-snow-and-gravel-footsteps
+- 20 Sword Sound Effects — Attacks and Clashes (StarNinjas)
+  https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes
+- 10 Impact / Shield Blocks (StarNinjas)
+  https://opengameart.org/content/10-impactshield-blocks
+- Swish — Bamboo Stick Weapon Whooshes (qubodup / Iwan Gabovitch)
+  https://opengameart.org/content/swish-bamboo-stick-weapon-swhoshes
+- Swishes Sound Pack (artisticdude)
+  https://opengameart.org/content/swishes-sound-pack
+- 37 Hits / Punches (Independent.nu Ljudbank)
+  https://opengameart.org/content/37-hitspunches
+- 5 Break, Crunch Impacts (Independent.nu Ljudbank)
+  https://opengameart.org/content/5-break-crunch-impacts
+- 50 RPG Sound Effects (Kenney.nl)
+  https://opengameart.org/content/50-rpg-sound-effects
+- 80 CC0 RPG SFX, 100 CC0 SFX, 100 CC0 Wood & Metal SFX, 75 CC0 Breaking/Falling/Hit SFX,
+  25 CC0 Bang/Firework SFX, 40 CC0 Water/Splash/Slime SFX (rubberduck)
+  https://opengameart.org/content/80-cc0-rpg-sfx
+  https://opengameart.org/content/100-cc0-sfx
+  https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+  https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx
+  https://opengameart.org/content/25-cc0-bang-firework-sfx
+  https://opengameart.org/content/40-cc0-water-splash-slime-sfx
+- Big Scary Troll Sounds (CC0)
+  https://opengameart.org/content/big-scary-troll-sounds
+- 7 Eating Crunches (tito)
+  https://opengameart.org/content/7-eating-crunches
+- Footsteps Leather, Cloth, Armor (CC0)
+  https://opengameart.org/content/footsteps-leather-cloth-armor
+- Chain Winch Sounds (CC0)
+  https://opengameart.org/content/chain-winch-sounds
+- Freeze Spell (CC0)
+  https://opengameart.org/content/freeze-spell-0
+- Their Coming — Generic Horn Sound (CC0)
+  https://opengameart.org/content/their-coming-generic-horn-sound
+- Wind 1 (CC0)
+  https://opengameart.org/content/wind1

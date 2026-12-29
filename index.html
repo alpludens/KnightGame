@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>KnightGame — Sanctum of Azure</title>
+  </head>
+  <body>
+    <canvas id="game-canvas"></canvas>
+    <canvas id="dash-streaks-canvas" aria-hidden="true"></canvas>
+
+    <!-- Screen Combat Feedback Vignettes -->
+    <div id="damage-flash" class="screen-flash" aria-hidden="true"></div>
+    <div id="parry-flash" class="screen-flash" aria-hidden="true"></div>
+
+    <!-- World-Projected Dynamic Overlays -->
+    <div id="floating-text-layer" aria-hidden="true"></div>
+    <div id="peril-layer" aria-hidden="true"></div>
+    <div id="lock-on-reticle" class="hidden" aria-hidden="true">
+      <div class="lock-diamond"></div>
+    </div>
+
+    <!-- Minimal Center Reticle -->
+    <div id="reticle" aria-hidden="true">
+      <span class="reticle-dot"></span>
+    </div>
+
+    <!-- Minimal Gothic Souls Gameplay HUD -->
+    <div id="hud-root" class="hud-root hidden">
+      <!-- Top-Left: Clean Souls Knight Vitality Bar -->
+      <div class="hud-top-left">
+        <div class="knight-emblem">
+          <span class="emblem-title">MAVİ ŞÖVALYE</span>
+          <span id="stage-badge" class="stage-badge">AŞAMA 1 / 4</span>
+        </div>
+
+        <div class="hp-bar-wrap">
+          <div class="hp-bar-track">
+            <div id="hp-trail" class="hp-bar-trail"></div>
+            <div id="hp-fill" class="hp-bar-fill"></div>
+          </div>
+          <span id="hp-text" class="hp-text">120 / 120</span>
+        </div>
+      </div>
+
+      <!-- Top-Right: Minimal Score / Kills -->
+      <div class="hud-top-right">
+        <div class="hud-stats">
+          <span id="kills-text">0 MAĞLUP</span>
+          <span class="stat-sep">·</span>
+          <span id="score-text">0 SKOR</span>
+        </div>
+      </div>
+
+      <!-- Center Banner / Toast / Shrine Interact Prompt -->
+      <div id="stage-banner" class="stage-banner hidden">
+        <div id="stage-banner-title" class="stage-banner-title"></div>
+        <div id="stage-banner-sub" class="stage-banner-sub"></div>
+      </div>
+
+      <div id="toast-banner" class="toast-banner hidden"></div>
+
+      <div id="shrine-prompt" class="shrine-prompt hidden">
+        <span class="prompt-key">E</span> SUNAKTA DİNLEN (CAN &amp; ESTUS YENİLE)
+      </div>
+
+      <!-- Bottom-Center: Boss Health Bar -->
+      <div id="boss-hud" class="boss-hud hidden">
+        <div class="boss-header">
+          <span id="boss-name" class="boss-name">LORD VEYLAN · KIZIL MUHAFIZ</span>
+          <span id="boss-hp-text" class="boss-hp-text">560 / 560</span>
+        </div>
+        <div class="boss-bar-track">
+          <div id="boss-hp-trail" class="boss-bar-trail"></div>
+          <div id="boss-hp-fill" class="boss-bar-fill"></div>
+        </div>
+      </div>
+
+      <!-- Bottom-Left: Ornate Gothic 4-Slot Diamond Equipment & Estus Reliquary (Jingle Souls Style) -->
+      <div id="weapon-dock" class="weapon-dock" aria-hidden="true">
+        <div id="weapon-active-label" class="weapon-active-label">KRALİYET UZUN KILICI</div>
+        <div class="weapon-diamond-stage">
+          <div class="weapon-slots">
+            <!-- Grid (1,1) -> +45deg = TOP (Reserved Empty Slot) -->
+            <div class="weapon-slot weapon-slot-top is-empty">
+              <div class="weapon-slot-inner">
+                <span class="weapon-empty-mark" aria-hidden="true"></span>
+              </div>
+            </div>
+
+            <!-- Grid (1,2) -> +45deg = RIGHT (Reserved Empty Slot) -->
+            <div class="weapon-slot weapon-slot-right is-empty">
+              <div class="weapon-slot-inner">
+                <span class="weapon-empty-mark" aria-hidden="true"></span>
+              </div>
+            </div>
+
+            <!-- Grid (2,1) -> +45deg = LEFT (Active Weapon: Royal Longsword) -->
+            <div id="slot-sword" class="weapon-slot weapon-slot-left is-active">
+              <div class="weapon-slot-inner">
+                <svg class="weapon-svg" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round">
+                  <!-- Gothic Royal Claymore Greatsword -->
+                  <path d="M9 27 L27 9 L29 7 L26 8" />
+                  <path d="M12 24 L27 9" stroke-width="2.4" />
+                  <path d="M10 19 L17 26" stroke-width="2.2" />
+                  <circle cx="10" cy="19" r="1.2" fill="currentColor" stroke="none" />
+                  <circle cx="17" cy="26" r="1.2" fill="currentColor" stroke="none" />
+                  <path d="M7 29 L11 25" stroke-width="2.2" />
+                  <circle cx="7" cy="29" r="1.5" fill="currentColor" stroke="none" />
+                </svg>
+              </div>
+            </div>
+
+            <!-- Grid (2,2) -> +45deg = BOTTOM (Consumable Item: Estus Flask + Charge Count) -->
+            <div id="slot-estus" class="weapon-slot weapon-slot-bottom is-estus">
+              <div class="weapon-slot-inner">
+                <svg class="weapon-svg estus-svg" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <!-- Ornate Gothic Estus Flask -->
+                  <path d="M15 7 L21 7" stroke-width="2.2" />
+                  <path d="M16 7 L16 12 L11.5 17.5 C10.2 19.2 10.6 23.5 12.6 25.5 C14.1 26.8 16 27.3 18 27.3 C20 27.3 21.9 26.8 23.4 25.5 C25.4 23.5 25.8 19.2 24.5 17.5 L20 12 L20 7" />
+                  <!-- Golden Estus liquid glow inside flask -->
+                  <path class="estus-liquid" d="M12.3 20.5 C14.5 19.6 21.5 21.4 23.7 20.5 C24.2 22.8 23.4 24.7 22.1 25.5 C20.8 26.3 15.2 26.3 13.9 25.5 C12.6 24.7 11.8 22.8 12.3 20.5 Z" fill="currentColor" stroke="none" opacity="0.88" />
+                </svg>
+                <span id="estus-count" class="estus-charge-badge">5</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Frameless Gothic Title & Pause Overlay -->
+    <div id="menu-overlay" class="menu-overlay is-visible">
+      <div class="menu-backdrop"></div>
+      <div class="menu-container">
+        <div class="menu-eyebrow">GOTHIC CATHEDRAL DUEL</div>
+        <h1 class="menu-title">SANCTUM OF AZURE</h1>
+        <div class="menu-divider"></div>
+
+        <!-- Primary Menu View -->
+        <div id="menu-main-view" class="menu-view">
+          <button id="btn-resume" class="menu-btn primary hidden" type="button">DEVAM ET</button>
+          <button id="btn-start-campaign" class="menu-btn primary" type="button">KATEDRAL DÜELLOSU</button>
+          <button id="btn-start-sandbox" class="menu-btn" type="button">TEST ARENASI</button>
+          <button id="btn-open-controls" class="menu-btn" type="button">KONTROLLER</button>
+          <button id="btn-open-settings" class="menu-btn" type="button">AYARLAR</button>
+        </div>
+
+        <!-- Controls Subview -->
+        <div id="menu-controls-view" class="menu-view hidden">
+          <div class="controls-grid">
+            <div class="ctrl-row"><kbd>W A S D</kbd><span>Hareket (Jingle Souls IK Yürüyüş)</span></div>
+            <div class="ctrl-row"><kbd>SOL TIK</kbd><span>3'lü Kılıç Kombosu (LGT 1 → LGT 2 → FINISH)</span></div>
+            <div class="ctrl-row"><kbd>SAĞ TIK</kbd><span>Sekiro Hold-to-Parry (0.55s · Deflect'te 0s CD)</span></div>
+            <div class="ctrl-row"><kbd>SHIFT</kbd><span>Dodge Dash (i-frame · Heavy saldırıları delmez)</span></div>
+            <div class="ctrl-row"><kbd>ORTA TIK</kbd><span>Hedef Kilidi (Lock-On)</span></div>
+            <div class="ctrl-row"><kbd>SPACE / C</kbd><span>Takla (Dodge Roll) / Çömel</span></div>
+            <div class="ctrl-row"><kbd>F / E</kbd><span>Estus İksiri / Sunakta Dinlen</span></div>
+            <div class="ctrl-row"><kbd>Q / TAB</kbd><span>Omuz Değiştir</span></div>
+            <div class="ctrl-row"><kbd>T / `</kbd><span>Canlı Ayar Developer Toolbox</span></div>
+          </div>
+          <button id="btn-controls-back" class="menu-btn" type="button">GERİ</button>
+        </div>
+
+        <!-- Settings Subview -->
+        <div id="menu-settings-view" class="menu-view hidden">
+          <div class="settings-list">
+            <label class="setting-row">
+              <span>Fare Hassasiyeti</span>
+              <input id="opt-sensitivity" type="range" min="0.4" max="2.2" step="0.05" value="1.0" />
+            </label>
+            <label class="setting-row">
+              <span>Ses Efektleri (Sekiro Foley)</span>
+              <input id="opt-audio" type="checkbox" />
+            </label>
+            <label class="setting-row">
+              <span>Oyun Müziği</span>
+              <input id="opt-music" type="checkbox" />
+            </label>
+            <label class="setting-row">
+              <span>Müzik Seviyesi</span>
+              <input id="opt-music-volume" type="range" min="0" max="1" step="0.02" value="0.48" />
+            </label>
+            <label class="setting-row">
+              <span>Vitray Işık Bloom Efekti</span>
+              <input id="opt-bloom" type="checkbox" checked />
+            </label>
+            <label class="setting-row">
+              <span>Gölge Kalitesi</span>
+              <select id="opt-shadow">
+                <option value="low">Düşük (1024)</option>
+                <option value="medium">Orta (2048)</option>
+                <option value="high" selected>Yüksek (4096)</option>
+              </select>
+            </label>
+          </div>
+          <button id="btn-settings-back" class="menu-btn" type="button">GERİ</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Game Over Overlay -->
+    <div id="gameover-overlay" class="result-overlay hidden">
+      <div class="result-inner">
+        <div class="result-title death">YOU DIED</div>
+        <div id="gameover-stats" class="result-stats"></div>
+        <button id="btn-retry" class="menu-btn primary" type="button">TEKRAR DENE</button>
+        <button id="btn-gameover-menu" class="menu-btn" type="button">ANA MENÜ</button>
+      </div>
+    </div>
+
+    <!-- Victory Overlay -->
+    <div id="victory-overlay" class="result-overlay hidden">
+      <div class="result-inner">
+        <div class="result-eyebrow">LORD VEYLAN DEVİRİLDİ</div>
+        <div class="result-title victory">SANCTUM RECLAIMED</div>
+        <div id="victory-stats" class="result-stats"></div>
+        <button id="btn-play-again" class="menu-btn primary" type="button">YENİDEN OYNA</button>
+        <button id="btn-victory-menu" class="menu-btn" type="button">ANA MENÜ</button>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

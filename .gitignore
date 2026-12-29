@@ -1,0 +1,17 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# macOS / OS files
+.DS_Store
+._*
+
+# Logs & temporary files
+*.log
+npm-debug.log*
+
+# Local environment secrets
+.env
+.env.*
